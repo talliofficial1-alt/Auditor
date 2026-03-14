@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCiPnet V4 | ONI Recruitment Dossier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;700&display=swap');
+        
+        :root {
+            --scip-red: #ff3333;
+            --terminal-green: #00ff41;
+            --terminal-dark: #0a0a0a;
+            --terminal-dim: #003b00;
+        }
+
+        body {
+            background-color: var(--terminal-dark);
+            color: var(--terminal-green);
+            font-family: 'Fira Code', monospace;
+            overflow-x: hidden;
+            height: 100vh;
+        }
+
+        /* CRT Screen Effect */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 100;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 101;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(0, 255, 65, 0.05) 50%, rgba(0, 0, 0, 0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100px; }
+        }
+
+        .terminal-border {
+            border: 1px solid var(--terminal-dim);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.05);
+        }
+
+        .hidden-content { display: none; }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--terminal-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--terminal-dim); }
+        
+        .glow-text {
+            text-shadow: 0 0 5px var(--terminal-green);
+        }
+    </style>
+</head>
+<body class="p-2 md:p-8">
+    <div class="scanline"></div>
+
+    <!-- STARTUP SEQUENCE -->
+    <div id="boot-sequence" class="space-y-1 text-xs md:text-sm mb-20 font-mono"></div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="hidden-content h-full flex flex-col items-center justify-center">
+        <div class="terminal-border p-8 max-w-md w-full bg-black/60 backdrop-blur-md">
+            <div class="flex justify-center mb-6">
+                <div class="w-16 h-16 border-2 border-terminal-green rounded-full flex items-center justify-center relative">
+                    <div class="absolute inset-0 border border-terminal-green/30 rounded-full animate-ping"></div>
+                    <i data-lucide="crosshair" class="w-8 h-8"></i>
+                </div>
+            </div>
+            <h2 class="text-xl font-bold mb-2 text-center text-white tracking-widest">SCiPnet V4</h2>
+            <p class="text-[10px] text-center mb-6 opacity-60 uppercase">ONI RECRUITMENT ACCESS NODE</p>
+            <div class="space-y-6">
+                <div>
+                    <label class="block mb-2 text-[10px] uppercase opacity-60">Recruiter ID</label>
+                    <div id="user-input" class="text-lg text-white font-bold h-6"></div>
+                </div>
+                <div>
+                    <label class="block mb-2 text-[10px] uppercase opacity-60">Secure Passkey</label>
+                    <div id="pass-input" class="text-lg text-white font-bold h-6"></div>
+                </div>
+                <div id="login-status" class="text-center text-[10px] italic opacity-80 mt-4 h-4 text-yellow-500"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN INTERFACE -->
+    <div id="main-interface" class="hidden-content max-w-7xl mx-auto space-y-6 pb-20">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-end border-b-2 border-terminal-green/30 pb-4 gap-4">
+            <div class="flex items-center gap-4">
+                <i data-lucide="folder-search" class="w-10 h-10"></i>
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tighter text-white">SCiPnet <span class="text-terminal-green/60">V4.0.1</span></h1>
+                    <p class="text-[10px] opacity-60 uppercase font-mono tracking-[0.2em]">Recruitment Dossier // Subject: Kai</p>
+                </div>
+            </div>
+            <div class="text-right text-[10px] font-mono">
+                <div class="text-blue-400 font-bold underline">ACCESSING: ONI_RECRUITER_235</div>
+                <div id="clock">TIMESTAMP: --:--:--</div>
+                <div class="text-yellow-500 font-bold">[ SCOUTING STATUS: CANDIDATE EVALUATION ]</div>
+            </div>
+        </header>
+
+        <!-- Profile Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            <div class="terminal-border p-4 bg-white/5 flex flex-col items-center">
+                <div class="w-full aspect-square bg-terminal-dim/20 border border-terminal-dim mb-4 flex items-center justify-center relative">
+                    <i data-lucide="user-search" class="w-16 h-16 opacity-30"></i>
+                </div>
+                <h3 class="text-white font-bold text-xl mb-1 glow-text">KAI</h3>
+                <p class="text-[10px] uppercase text-yellow-500 font-bold tracking-widest">"THE AUDITOR"</p>
+                <div class="w-full mt-4 pt-4 border-t border-terminal-dim text-[10px] space-y-2">
+                    <div class="flex justify-between"><span>CLEARANCE:</span> <span class="text-blue-400 font-bold">L3 (FOUNDATION)</span></div>
+                    <div class="flex justify-between"><span>CURRENT ORG:</span> <span class="text-white">SITE-45 (ISD/HR)</span></div>
+                    <div class="flex justify-between"><span>PREV ORG:</span> <span class="text-white">CSIS SNR OFFICER</span></div>
+                    <div class="flex justify-between"><span>STATUS:</span> <span class="text-yellow-500 font-bold">SCOUTED</span></div>
+                </div>
+            </div>
+
+            <!-- Intelligence Overview -->
+            <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="terminal-border p-5 bg-blue-500/5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i data-lucide="target" class="w-4 h-4 text-blue-400"></i>
+                        <h4 class="text-[11px] font-bold uppercase text-blue-400">Origins & Assassin Training</h4>
+                    </div>
+                    <p class="text-[11px] leading-relaxed opacity-80">
+                        As a kid, Kai was trained and tought the ways of being an assassin as his father was a notorious assassin and he wanted Kai to take on his legacy over the timespand of 6 years Kai was tought and mastered 5 different types of self defence and how to take apart a glock and put it back together in 1 minute.
+                    </p>
+                </div>
+                <div class="terminal-border p-5 bg-purple-500/5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i data-lucide="terminal" class="w-4 h-4 text-purple-400"></i>
+                        <h4 class="text-[11px] font-bold uppercase text-purple-400">The Auditor Profile</h4>
+                    </div>
+                    <p class="text-[11px] leading-relaxed opacity-80">
+                        Decided he wanted to help people instead, therefor he decided to become a whitehat hacker, he taught himself the ways of breaching into devices solely with his phone. Later arrested at the age of 15, for hacking into the pentegons database, all charges were dropped as he was found noit guilty but he was.
+                    </p>
+                </div>
+                <div class="terminal-border p-5 bg-yellow-500/5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i data-lucide="eye" class="w-4 h-4 text-yellow-500"></i>
+                        <h4 class="text-[11px] font-bold uppercase text-yellow-500">Core Assessment</h4>
+                    </div>
+                    <p class="text-[11px] leading-relaxed opacity-80">
+                        Working within the CSIS’s internal affairs unit, where he gained the reputation of having little to no bias. Making him an exemplary intelligence agent. Kai being an unbias person disliking people who hold high positions while abusing their power.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Career Records -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <!-- CSIS SERVICE DATA -->
+            <div class="terminal-border bg-black/40 p-6 relative overflow-hidden">
+                <h2 class="text-sm font-bold mb-4 flex items-center gap-2 border-b border-terminal-dim pb-2 uppercase text-white">
+                    <i data-lucide="shield" class="w-4 h-4"></i> CSIS External Record
+                </h2>
+                <div class="space-y-4 text-[11px] leading-relaxed">
+                    <p>
+                        Kai, unlike every ordinary highschool student dropped out. He later then applied to college and made it into the CSIS academy where he graduated at the top of his class becoming a field agent, and beginning his climbing of the ranks.
+                    </p>
+                    <div class="bg-blue-500/10 p-4 border-l-4 border-blue-500">
+                        <span class="text-blue-400 font-bold uppercase text-[10px]">[ CAREER PROGRESSION ]</span><br>
+                        After only 3 months he had reached the rank of Intelligence field officer. In this field he’s been investigated for bribing his way to the top of the ranks just to be found to be good at what he does overall earning the positions. 
+                    </div>
+                    <p>
+                        Kai dedicated 5 years of his life to this Intelligence Service. Completed and took on over 1500 cases containing hundreds of Terrorist threats, suicides and corrupt activity within the organization.
+                    </p>
+                    <div class="p-2 bg-terminal-dim/30 border border-terminal-dim text-center font-bold text-yellow-500/80 uppercase">
+                        Current Rank Status: Locked at Senior Intelligence Officer
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOUNDATION SCOUTING DATA -->
+            <div class="terminal-border bg-black/40 p-6 relative overflow-hidden">
+                <h2 class="text-sm font-bold mb-4 flex items-center gap-2 border-b border-terminal-dim pb-2 uppercase text-white">
+                    <i data-lucide="scan-eye" class="w-4 h-4"></i> Foundation Internal Ops
+                </h2>
+                <div class="space-y-4 text-[11px] leading-relaxed">
+                    <div class="space-y-2">
+                        <h4 class="text-purple-400 font-bold uppercase text-[10px]">[ Initial Recruitment ]</h4>
+                        <p>
+                            A Foundation recruiter reached out, via email. Asking for an interview to gain some knowledge on CSIS. The recruiter asked him a bunch of questions ranging from: “ Are you happy here? “ | “ Do you want a better paying job? “ | “ Do you wan’t to use your expertise in a more chaotic and bias centered location? “ 
+                        </p>
+                    </div>
+                    
+                    <div class="bg-purple-500/10 p-4 border-l-4 border-purple-500">
+                        <h4 class="text-purple-400 font-bold uppercase text-[10px]">[ Case Study: Official Charlie ]</h4>
+                        <p>
+                            Assigned to watch a High ranking Scientific Department official named Charlie. Kai put them all into a chart and found that Charlie was more bias to the lower ranked Scientific personnel, granting them access to higher clearance SCP’s that they required higher clearance to test on.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 mt-4">
+                        <div class="p-2 border border-terminal-dim text-center">
+                            <div class="text-[9px] opacity-60">FOUNDATION TENURE</div>
+                            <div class="font-bold">3 YEARS</div>
+                        </div>
+                        <div class="p-2 border border-terminal-dim text-center">
+                            <div class="text-[9px] opacity-60">CASE VOLUME</div>
+                            <div class="font-bold">500+</div>
+                        </div>
+                    </div>
+                    <p class="text-[9px] opacity-60 mt-2 italic">
+                        * Rewarded with finally after 4 months removing him from Probation. Granted L3 clearance and a HR position in ISD.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Scouting Status -->
+        <div class="terminal-border p-6 bg-yellow-500/5">
+            <h2 class="text-sm font-bold mb-4 flex items-center gap-2 border-b border-yellow-900/50 pb-2 uppercase text-yellow-500">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> ONI Recruitment Status
+            </h2>
+            <p class="text-[11px] leading-relaxed mb-4">
+                Subject is currently being scouted and watched by a higher authority for a more complex position within the Office of Naval Intelligence. His history of being unbiased while disliking power abuse aligns with ONI internal audit directives.
+            </p>
+            <div class="flex gap-4">
+                <div class="px-4 py-2 border border-yellow-500/40 text-yellow-500 font-bold text-[10px] uppercase">
+                    Scouted Status: PHASE II
+                </div>
+                <div class="px-4 py-2 border border-blue-500/40 text-blue-400 font-bold text-[10px] uppercase">
+                    Evaluation: RECOMMENDED
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="pt-8 border-t border-terminal-dim flex flex-col md:flex-row justify-between items-center opacity-40 text-[9px] font-mono gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-2 h-2 bg-terminal-green animate-pulse rounded-full"></div>
+                SYSTEM STABLE // SCIPNET-V4-CORE // NODE: ONI-RECRUIT-01
+            </div>
+            <div>PROPERTY OF THE FOUNDATION / ONI RECRUITMENT COMMAND</div>
+        </footer>
+    </div>
+
+    <script>
+        const bootContainer = document.getElementById('boot-sequence');
+        const loginScreen = document.getElementById('login-screen');
+        const mainInterface = document.getElementById('main-interface');
+        const userInput = document.getElementById('user-input');
+        const passInput = document.getElementById('pass-input');
+        const loginStatus = document.getElementById('login-status');
+
+        const bootLines = [
+            "> [SCIPNET_V4_LOADER_INIT]",
+            "> CONNECTING TO ONI_SCOUTING_COMMAND_RELAY...",
+            "> AUTHENTICATING RECRUITER 0x232353...",
+            "> ACCESSING FOUNDATION SITE-45 DATABASE NODE...",
+            "> BYPASSING ISD FIREWALLS... [DONE]",
+            "> RETRIEVING DOSSIER: SUBJECT_KAI (THE_AUDITOR)...",
+            "> PARSING ASSASSIN ORIGIN DATA (6Y TRAINING)...",
+            "> ANALYZING CSIS INTERNAL AFFAIRS RECORDS...",
+            "> VERIFYING 1500+ EXTERNAL CASES // 500+ INTERNAL CASES...",
+            "> MATCH FOUND: UNBIASED_INTELLIGENCE_PROFILE...",
+            "> STATUS: SCOUTING IN PROGRESS...",
+            "> SCiPnet V4 RECRUITMENT INTERFACE READY."
+        ];
+
+        let lineIndex = 0;
+        function playBoot() {
+            if (lineIndex < bootLines.length) {
+                const p = document.createElement('p');
+                p.textContent = bootLines[lineIndex];
+                bootContainer.appendChild(p);
+                lineIndex++;
+                setTimeout(playBoot, 60);
+            } else {
+                setTimeout(startLogin, 800);
+            }
+        }
+
+        async function typeText(element, text, delay = 100) {
+            for (let char of text) {
+                element.innerHTML += char;
+                await new Promise(r => setTimeout(r, delay));
+            }
+        }
+
+        async function startLogin() {
+            bootContainer.classList.add('hidden-content');
+            loginScreen.classList.remove('hidden-content');
+            
+            await new Promise(r => setTimeout(r, 600));
+            await typeText(userInput, "ONIAGENT235", 100);
+            
+            await new Promise(r => setTimeout(r, 400));
+            loginStatus.textContent = "SYNCHRONIZING RECRUITMENT DATA...";
+            
+            await new Promise(r => setTimeout(r, 1000));
+            await typeText(passInput, "••••••", 150); // Represents 232353
+            
+            await new Promise(r => setTimeout(r, 800));
+            loginStatus.textContent = "ACCESS GRANTED. DECRYPTING CANDIDATE PORTFOLIO...";
+            
+            await new Promise(r => setTimeout(r, 1200));
+            loginScreen.classList.add('hidden-content');
+            mainInterface.classList.remove('hidden-content');
+            lucide.createIcons();
+            updateClock();
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = `TIMESTAMP: ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+            setTimeout(updateClock, 1000);
+        }
+
+        window.onload = playBoot;
+    </script>
+</body>
+</html>
