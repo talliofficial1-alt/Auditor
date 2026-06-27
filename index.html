@@ -1,334 +1,1100 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SCiPnet V4 | ONI Recruitment Dossier</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;700&display=swap');
-        
-        :root {
-            --scip-red: #ff3333;
-            --terminal-green: #00ff41;
-            --terminal-dark: #0a0a0a;
-            --terminal-dim: #003b00;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SITE-56 // O5-11 Secure Terminal</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            terminal: {
+              950: '#020305',
+              900: '#05080c',
+              800: '#0a0e14',
+              700: '#0f141f',
+              border: '#1b2d45',
+              gold: '#d4af37',
+            },
+            foundation: {
+              gold: '#d4af37',
+              teal: '#0df0ff',
+              green: '#34c759',
+              red: '#ff3b30'
+            }
+          }
         }
+      }
+    }
+  </script>
+  
+  <style>
+    /* Custom Monospace Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #020305;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1b2d45;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
 
-        body {
-            background-color: var(--terminal-dark);
-            color: var(--terminal-green);
-            font-family: 'Fira Code', monospace;
-            overflow-x: hidden;
-            height: 100vh;
-        }
+    /* Monospace Console Glass Aesthetic */
+    .console-panel {
+      background: rgba(5, 8, 12, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(27, 45, 69, 0.7);
+    }
 
-        /* CRT Screen Effect */
-        body::before {
-            content: " ";
-            display: block;
-            position: fixed;
-            top: 0; left: 0; bottom: 0; right: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-            z-index: 100;
-            background-size: 100% 2px, 3px 100%;
-            pointer-events: none;
-        }
+    /* Scanlines and Cathode Glow Overlays */
+    .crt-overlay {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.25) 50%
+      ), linear-gradient(
+        90deg, 
+        rgba(255, 0, 0, 0.03), 
+        rgba(0, 255, 0, 0.01), 
+        rgba(0, 0, 255, 0.03)
+      );
+      background-size: 100% 4px, 6px 100%;
+    }
 
-        .scanline {
-            width: 100%;
-            height: 100px;
-            z-index: 101;
-            background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(0, 255, 65, 0.05) 50%, rgba(0, 0, 0, 0) 100%);
-            opacity: 0.1;
-            position: absolute;
-            bottom: 100%;
-            animation: scanline 8s linear infinite;
-        }
+    .text-glow-amber {
+      text-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+    }
+    .text-glow-teal {
+      text-shadow: 0 0 8px rgba(13, 240, 255, 0.6);
+    }
 
-        @keyframes scanline {
-            0% { bottom: 100%; }
-            100% { bottom: -100px; }
-        }
-
-        .terminal-border {
-            border: 1px solid var(--terminal-dim);
-            box-shadow: 0 0 15px rgba(0, 255, 65, 0.05);
-        }
-
-        .hidden-content { display: none; }
-
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: var(--terminal-dark); }
-        ::-webkit-scrollbar-thumb { background: var(--terminal-dim); }
-        
-        .glow-text {
-            text-shadow: 0 0 5px var(--terminal-green);
-        }
-    </style>
+    /* Biometric Scan Line Animation */
+    .scan-line {
+      animation: scan-anim 3.5s ease-in-out infinite;
+    }
+    @keyframes scan-anim {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+  </style>
 </head>
-<body class="p-2 md:p-8">
-    <div class="scanline"></div>
+<body class="bg-terminal-950 text-slate-300 min-h-screen relative font-mono overflow-x-hidden crt-overlay">
 
-    <!-- STARTUP SEQUENCE -->
-    <div id="boot-sequence" class="space-y-1 text-xs md:text-sm mb-20 font-mono"></div>
+  <!-- ==================== IMMERSIVE TERMINAL BOOT OVERLAY ==================== -->
+  <div id="bootScreen" class="fixed inset-0 z-50 bg-terminal-950 flex flex-col items-center justify-center p-6 transition-all duration-700">
+    <div class="max-w-xl w-full console-panel rounded-xl p-6 md:p-8 space-y-6 relative overflow-hidden">
+      
+      <div class="absolute inset-0 bg-gradient-to-b from-transparent via-terminal-gold/5 to-transparent pointer-events-none opacity-40"></div>
+      <div class="absolute left-0 w-full h-[2px] bg-foundation-gold/40 scan-line pointer-events-none"></div>
 
-    <!-- LOGIN SCREEN -->
-    <div id="login-screen" class="hidden-content h-full flex flex-col items-center justify-center">
-        <div class="terminal-border p-8 max-w-md w-full bg-black/60 backdrop-blur-md">
-            <div class="flex justify-center mb-6">
-                <div class="w-16 h-16 border-2 border-terminal-green rounded-full flex items-center justify-center relative">
-                    <div class="absolute inset-0 border border-terminal-green/30 rounded-full animate-ping"></div>
-                    <i data-lucide="crosshair" class="w-8 h-8"></i>
-                </div>
-            </div>
-            <h2 class="text-xl font-bold mb-2 text-center text-white tracking-widest">SCiPnet V4</h2>
-            <p class="text-[10px] text-center mb-6 opacity-60 uppercase">ONI RECRUITMENT ACCESS NODE</p>
-            <div class="space-y-6">
-                <div>
-                    <label class="block mb-2 text-[10px] uppercase opacity-60">Recruiter ID</label>
-                    <div id="user-input" class="text-lg text-white font-bold h-6"></div>
-                </div>
-                <div>
-                    <label class="block mb-2 text-[10px] uppercase opacity-60">Secure Passkey</label>
-                    <div id="pass-input" class="text-lg text-white font-bold h-6"></div>
-                </div>
-                <div id="login-status" class="text-center text-[10px] italic opacity-80 mt-4 h-4 text-yellow-500"></div>
-            </div>
+      <!-- Boot Header -->
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-full border border-foundation-gold flex items-center justify-center relative">
+          <div class="w-10 h-10 rounded-full border border-dashed border-foundation-gold/60 flex items-center justify-center">
+            <i class="fa-solid fa-user-secret text-foundation-gold text-lg"></i>
+          </div>
         </div>
+        <h2 class="text-xs font-bold tracking-widest text-white mt-3 uppercase text-glow-amber">SCIP-NET CORE INTERFACE</h2>
+        <p class="text-[9px] text-foundation-gold uppercase tracking-wider">O5-11 SECURE TERMINAL GATEWAY</p>
+      </div>
+
+      <!-- Simulated Unix Boot Process Log -->
+      <div class="bg-black/80 rounded-lg p-4 h-44 overflow-y-auto text-[10px] space-y-1 border border-terminal-border/60 text-slate-400 font-mono">
+        <div class="text-foundation-teal">[BOOT] Initializing system subroutines...</div>
+        <div>[BOOT] Mounting local secure workspace site-56/o5-11... OK</div>
+        <div>[BOOT] Verifying cognitive decryption parameters... OK</div>
+        <div>[BOOT] Loading character records for KENNEDY, LEO... OK</div>
+        <div class="text-foundation-gold">[WARN] Clearance level 5 required. Unauthorized access strictly prohibited.</div>
+        <div id="decryptStep" class="text-slate-500">[SYSTEM] Awaiting physical cryptographic handshakes...</div>
+        <div id="biometricStep" class="text-slate-500 hidden">[SYSTEM] Scanning biometric signatures...</div>
+        <div id="successStep" class="text-foundation-green font-bold hidden">[SUCCESS] O5-11 authentication validated. Welcome, Councillor.</div>
+      </div>
+
+      <!-- Boot Actions -->
+      <div class="space-y-3">
+        <button id="scanButton" onclick="runDiagnosticBoot()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-foundation-gold/20 via-foundation-gold/30 to-terminal-border border border-foundation-gold/50 text-xs font-bold text-foundation-gold tracking-widest hover:bg-foundation-gold/10 hover:border-foundation-gold transition-all duration-300 uppercase">
+          <i class="fa-solid fa-fingerprint mr-1.5"></i> Establish Identity Handshake
+        </button>
+
+        <button id="accessTerminalBtn" onclick="bypassBoot()" class="hidden w-full py-3.5 rounded-xl bg-foundation-gold text-terminal-950 text-xs font-bold tracking-widest hover:bg-white hover:text-black hover:shadow-lg transition-all duration-300 uppercase">
+          <i class="fa-solid fa-server mr-1.5"></i> Open Command Interface
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- MAIN INTERFACE -->
-    <div id="main-interface" class="hidden-content max-w-7xl mx-auto space-y-6 pb-20">
-        <!-- Header -->
-        <header class="flex flex-col md:flex-row justify-between items-end border-b-2 border-terminal-green/30 pb-4 gap-4">
-            <div class="flex items-center gap-4">
-                <i data-lucide="folder-search" class="w-10 h-10"></i>
-                <div>
-                    <h1 class="text-3xl font-bold tracking-tighter text-white">SCiPnet <span class="text-terminal-green/60">V4.0.1</span></h1>
-                    <p class="text-[10px] opacity-60 uppercase font-mono tracking-[0.2em]">Recruitment Dossier // Subject: Kai</p>
-                </div>
-            </div>
-            <div class="text-right text-[10px] font-mono">
-                <div class="text-blue-400 font-bold underline">ACCESSING: ONI_RECRUITER_235</div>
-                <div id="clock">TIMESTAMP: --:--:--</div>
-                <div class="text-yellow-500 font-bold">[ SCOUTING STATUS: CANDIDATE EVALUATION ]</div>
-            </div>
-        </header>
+  <!-- Ambient Particle Containment Canvas -->
+  <canvas id="cosmicCanvas" class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-auto opacity-30"></canvas>
 
-        <!-- Profile Section -->
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-            <div class="terminal-border p-4 bg-white/5 flex flex-col items-center">
-                <div class="w-full aspect-square bg-terminal-dim/20 border border-terminal-dim mb-4 flex items-center justify-center relative">
-                    <i data-lucide="user-search" class="w-16 h-16 opacity-30"></i>
-                </div>
-                <h3 class="text-white font-bold text-xl mb-1 glow-text">KAI</h3>
-                <p class="text-[10px] uppercase text-yellow-500 font-bold tracking-widest">"THE AUDITOR"</p>
-                <div class="w-full mt-4 pt-4 border-t border-terminal-dim text-[10px] space-y-2">
-                    <div class="flex justify-between"><span>CLEARANCE:</span> <span class="text-blue-400 font-bold">L3 (FOUNDATION)</span></div>
-                    <div class="flex justify-between"><span>CURRENT ORG:</span> <span class="text-white">SITE-45 (ISD/HR)</span></div>
-                    <div class="flex justify-between"><span>PREV ORG:</span> <span class="text-white">CSIS SNR OFFICER</span></div>
-                    <div class="flex justify-between"><span>STATUS:</span> <span class="text-yellow-500 font-bold">SCOUTED</span></div>
-                </div>
+  <!-- Navigation Command Header -->
+  <header class="sticky top-0 z-40 w-full console-panel border-b border-terminal-border/50 px-4 md:px-8 py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      
+      <!-- SCP Security Terminal Brand -->
+      <a href="#home" onclick="showTab('home')" class="flex items-center space-x-3 group">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-foundation-gold via-slate-700 to-terminal-border p-[1px] shadow-lg">
+          <div class="w-full h-full bg-terminal-950 rounded-full flex items-center justify-center relative">
+            <div class="w-5 h-5 rounded-full border border-foundation-gold/60 flex items-center justify-center">
+              <div class="w-1.5 h-1.5 rounded-full bg-foundation-gold"></div>
             </div>
-
-            <!-- Intelligence Overview -->
-            <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="terminal-border p-5 bg-blue-500/5">
-                    <div class="flex items-center gap-2 mb-3">
-                        <i data-lucide="target" class="w-4 h-4 text-blue-400"></i>
-                        <h4 class="text-[11px] font-bold uppercase text-blue-400">Origins & Assassin Training</h4>
-                    </div>
-                    <p class="text-[11px] leading-relaxed opacity-80">
-                        As a kid, Kai was trained and tought the ways of being an assassin as his father was a notorious assassin and he wanted Kai to take on his legacy over the timespand of 6 years Kai was tought and mastered 5 different types of self defence and how to take apart a glock and put it back together in 1 minute.
-                    </p>
-                </div>
-                <div class="terminal-border p-5 bg-purple-500/5">
-                    <div class="flex items-center gap-2 mb-3">
-                        <i data-lucide="terminal" class="w-4 h-4 text-purple-400"></i>
-                        <h4 class="text-[11px] font-bold uppercase text-purple-400">The Auditor Profile</h4>
-                    </div>
-                    <p class="text-[11px] leading-relaxed opacity-80">
-                        Decided he wanted to help people instead, therefor he decided to become a whitehat hacker, he taught himself the ways of breaching into devices solely with his phone. Later arrested at the age of 15, for hacking into the pentegons database, all charges were dropped as he was found noit guilty but he was.
-                    </p>
-                </div>
-                <div class="terminal-border p-5 bg-yellow-500/5">
-                    <div class="flex items-center gap-2 mb-3">
-                        <i data-lucide="eye" class="w-4 h-4 text-yellow-500"></i>
-                        <h4 class="text-[11px] font-bold uppercase text-yellow-500">Core Assessment</h4>
-                    </div>
-                    <p class="text-[11px] leading-relaxed opacity-80">
-                        Working within the CSIS’s internal affairs unit, where he gained the reputation of having little to no bias. Making him an exemplary intelligence agent. Kai being an unbias person disliking people who hold high positions while abusing their power.
-                    </p>
-                </div>
-            </div>
+            <div class="absolute top-0.5 w-1 h-1 border-b border-r border-foundation-teal transform rotate-45"></div>
+            <div class="absolute bottom-0.5 w-1 h-1 border-t border-l border-foundation-teal transform rotate-45"></div>
+          </div>
         </div>
-
-        <!-- Career Records -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
-            <!-- CSIS SERVICE DATA -->
-            <div class="terminal-border bg-black/40 p-6 relative overflow-hidden">
-                <h2 class="text-sm font-bold mb-4 flex items-center gap-2 border-b border-terminal-dim pb-2 uppercase text-white">
-                    <i data-lucide="shield" class="w-4 h-4"></i> CSIS External Record
-                </h2>
-                <div class="space-y-4 text-[11px] leading-relaxed">
-                    <p>
-                        Kai, unlike every ordinary highschool student dropped out. He later then applied to college and made it into the CSIS academy where he graduated at the top of his class becoming a field agent, and beginning his climbing of the ranks.
-                    </p>
-                    <div class="bg-blue-500/10 p-4 border-l-4 border-blue-500">
-                        <span class="text-blue-400 font-bold uppercase text-[10px]">[ CAREER PROGRESSION ]</span><br>
-                        After only 3 months he had reached the rank of Intelligence field officer. In this field he’s been investigated for bribing his way to the top of the ranks just to be found to be good at what he does overall earning the positions. 
-                    </div>
-                    <p>
-                        Kai dedicated 5 years of his life to this Intelligence Service. Completed and took on over 1500 cases containing hundreds of Terrorist threats, suicides and corrupt activity within the organization.
-                    </p>
-                    <div class="p-2 bg-terminal-dim/30 border border-terminal-dim text-center font-bold text-yellow-500/80 uppercase">
-                        Current Rank Status: Locked at Senior Intelligence Officer
-                    </div>
-                </div>
-            </div>
-
-            <!-- FOUNDATION SCOUTING DATA -->
-            <div class="terminal-border bg-black/40 p-6 relative overflow-hidden">
-                <h2 class="text-sm font-bold mb-4 flex items-center gap-2 border-b border-terminal-dim pb-2 uppercase text-white">
-                    <i data-lucide="scan-eye" class="w-4 h-4"></i> Foundation Internal Ops
-                </h2>
-                <div class="space-y-4 text-[11px] leading-relaxed">
-                    <div class="space-y-2">
-                        <h4 class="text-purple-400 font-bold uppercase text-[10px]">[ Initial Recruitment ]</h4>
-                        <p>
-                            A Foundation recruiter reached out, via email. Asking for an interview to gain some knowledge on CSIS. The recruiter asked him a bunch of questions ranging from: “ Are you happy here? “ | “ Do you want a better paying job? “ | “ Do you wan’t to use your expertise in a more chaotic and bias centered location? “ 
-                        </p>
-                    </div>
-                    
-                    <div class="bg-purple-500/10 p-4 border-l-4 border-purple-500">
-                        <h4 class="text-purple-400 font-bold uppercase text-[10px]">[ Case Study: Official Charlie ]</h4>
-                        <p>
-                            Assigned to watch a High ranking Scientific Department official named Charlie. Kai put them all into a chart and found that Charlie was more bias to the lower ranked Scientific personnel, granting them access to higher clearance SCP’s that they required higher clearance to test on.
-                        </p>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2 mt-4">
-                        <div class="p-2 border border-terminal-dim text-center">
-                            <div class="text-[9px] opacity-60">FOUNDATION TENURE</div>
-                            <div class="font-bold">3 YEARS</div>
-                        </div>
-                        <div class="p-2 border border-terminal-dim text-center">
-                            <div class="text-[9px] opacity-60">CASE VOLUME</div>
-                            <div class="font-bold">500+</div>
-                        </div>
-                    </div>
-                    <p class="text-[9px] opacity-60 mt-2 italic">
-                        * Rewarded with finally after 4 months removing him from Probation. Granted L3 clearance and a HR position in ISD.
-                    </p>
-                </div>
-            </div>
-
+        <div class="flex flex-col">
+          <span class="text-xs font-bold tracking-widest text-white flex items-center gap-1">
+            SITE-56 ARCHIVE <span class="text-[9px] bg-foundation-gold/20 text-foundation-gold px-1 rounded border border-foundation-gold/40">LEVEL-5</span>
+          </span>
+          <span class="text-[8px] text-slate-400 tracking-wider uppercase font-mono">Overwatch Terminal Entry: O5-11</span>
         </div>
+      </a>
 
-        <!-- Scouting Status -->
-        <div class="terminal-border p-6 bg-yellow-500/5">
-            <h2 class="text-sm font-bold mb-4 flex items-center gap-2 border-b border-yellow-900/50 pb-2 uppercase text-yellow-500">
-                <i data-lucide="user-plus" class="w-4 h-4"></i> ONI Recruitment Status
-            </h2>
-            <p class="text-[11px] leading-relaxed mb-4">
-                Subject is currently being scouted and watched by a higher authority for a more complex position within the Office of Naval Intelligence. His history of being unbiased while disliking power abuse aligns with ONI internal audit directives.
-            </p>
-            <div class="flex gap-4">
-                <div class="px-4 py-2 border border-yellow-500/40 text-yellow-500 font-bold text-[10px] uppercase">
-                    Scouted Status: PHASE II
-                </div>
-                <div class="px-4 py-2 border border-blue-500/40 text-blue-400 font-bold text-[10px] uppercase">
-                    Evaluation: RECOMMENDED
-                </div>
-            </div>
-        </div>
+      <!-- Desktop Terminal Directory Command Lines -->
+      <nav class="hidden md:flex items-center space-x-1.5">
+        <button onclick="showTab('home')" class="nav-link px-3.5 py-2 rounded text-xs font-bold tracking-widest text-slate-400 hover:text-white hover:bg-white/5 transition-all active-nav" data-tab="home">
+          [DIR_01] GENERAL_DOSSIER
+        </button>
+        <button onclick="showTab('chronicles')" class="nav-link px-3.5 py-2 rounded text-xs font-bold tracking-widest text-slate-400 hover:text-white hover:bg-white/5 transition-all" data-tab="chronicles">
+          [DIR_02] HISTORICAL_CHRONICLES
+        </button>
+        <button onclick="showTab('anomalies')" class="nav-link px-3.5 py-2 rounded text-xs font-bold tracking-widest text-slate-400 hover:text-white hover:bg-white/5 transition-all" data-tab="anomalies">
+          [DIR_03] ANOMALOUS_MATRIX
+        </button>
+      </nav>
 
-        <!-- Footer -->
-        <footer class="pt-8 border-t border-terminal-dim flex flex-col md:flex-row justify-between items-center opacity-40 text-[9px] font-mono gap-4">
-            <div class="flex items-center gap-2">
-                <div class="w-2 h-2 bg-terminal-green animate-pulse rounded-full"></div>
-                SYSTEM STABLE // SCIPNET-V4-CORE // NODE: ONI-RECRUIT-01
-            </div>
-            <div>PROPERTY OF THE FOUNDATION / ONI RECRUITMENT COMMAND</div>
-        </footer>
+      <!-- Tactical Status Controllers -->
+      <div class="flex items-center space-x-2">
+        <!-- Interactive Static Generator Hum Toggle -->
+        <button id="audioToggleBtn" onclick="toggleAmbientAudio()" class="w-9 h-9 rounded flex items-center justify-center bg-white/5 hover:bg-white/10 text-slate-300 hover:text-foundation-teal border border-terminal-border/60 transition-all duration-300 relative group" title="Toggle Terminal Ambient hum">
+          <i id="audioIcon" class="fa-solid fa-volume-xmark text-xs"></i>
+          <span class="absolute right-0 top-11 scale-0 group-hover:scale-100 transition-all duration-200 console-panel text-[8px] py-1 px-2.5 rounded text-slate-200 whitespace-nowrap z-50">
+            Acoustic Shield Static
+          </span>
+        </button>
+
+        <button id="mobileMenuBtn" class="md:hidden w-9 h-9 rounded flex items-center justify-center bg-white/5 hover:bg-white/10 text-slate-300 border border-terminal-border/60">
+          <i class="fa-solid fa-bars text-xs"></i>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <script>
-        const bootContainer = document.getElementById('boot-sequence');
-        const loginScreen = document.getElementById('login-screen');
-        const mainInterface = document.getElementById('main-interface');
-        const userInput = document.getElementById('user-input');
-        const passInput = document.getElementById('pass-input');
-        const loginStatus = document.getElementById('login-status');
+  <!-- Mobile Directory Dropdown -->
+  <div id="mobileMenu" class="hidden fixed top-[69px] left-0 w-full console-panel z-30 border-b border-terminal-border/40 py-3 px-6 flex flex-col space-y-2 transition-all duration-300">
+    <button onclick="showTab('home'); toggleMobileMenu();" class="w-full text-left py-2 px-3 rounded hover:bg-white/5 text-xs font-bold text-slate-200">
+      [DIR_01] GENERAL_DOSSIER
+    </button>
+    <button onclick="showTab('chronicles'); toggleMobileMenu();" class="w-full text-left py-2 px-3 rounded hover:bg-white/5 text-xs font-bold text-slate-200">
+      [DIR_02] HISTORICAL_CHRONICLES
+    </button>
+    <button onclick="showTab('anomalies'); toggleMobileMenu();" class="w-full text-left py-2 px-3 rounded hover:bg-white/5 text-xs font-bold text-slate-200">
+      [DIR_03] ANOMALOUS_MATRIX
+    </button>
+  </div>
 
-        const bootLines = [
-            "> [SCIPNET_V4_LOADER_INIT]",
-            "> CONNECTING TO ONI_SCOUTING_COMMAND_RELAY...",
-            "> AUTHENTICATING RECRUITER 0x232353...",
-            "> ACCESSING FOUNDATION SITE-45 DATABASE NODE...",
-            "> BYPASSING ISD FIREWALLS... [DONE]",
-            "> RETRIEVING DOSSIER: SUBJECT_KAI (THE_AUDITOR)...",
-            "> PARSING ASSASSIN ORIGIN DATA (6Y TRAINING)...",
-            "> ANALYZING CSIS INTERNAL AFFAIRS RECORDS...",
-            "> VERIFYING 1500+ EXTERNAL CASES // 500+ INTERNAL CASES...",
-            "> MATCH FOUND: UNBIASED_INTELLIGENCE_PROFILE...",
-            "> STATUS: SCOUTING IN PROGRESS...",
-            "> SCiPnet V4 RECRUITMENT INTERFACE READY."
-        ];
+  <!-- Custom Site Broadcast system -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col space-y-2 max-w-sm w-full"></div>
 
-        let lineIndex = 0;
-        function playBoot() {
-            if (lineIndex < bootLines.length) {
-                const p = document.createElement('p');
-                p.textContent = bootLines[lineIndex];
-                bootContainer.appendChild(p);
-                lineIndex++;
-                setTimeout(playBoot, 60);
-            } else {
-                setTimeout(startLogin, 800);
-            }
+  <!-- Main System Console Window -->
+  <main class="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-10">
+    
+    <!-- ==================== TAB: GENERAL DOSSIER ==================== -->
+    <section id="tab-home" class="tab-content block space-y-6">
+      
+      <!-- System Notification Header -->
+      <div class="console-panel rounded-lg p-4 border-l-4 border-foundation-gold flex items-center justify-between shadow-md">
+        <div class="flex items-center space-x-3">
+          <i class="fa-solid fa-terminal text-foundation-gold text-sm"></i>
+          <div class="flex flex-col">
+            <span class="text-[10px] font-bold uppercase text-foundation-gold tracking-widest font-mono">FILE ACCESS PATHWAY: SITE-56/O5-11/RECORD_SECURE</span>
+            <span class="text-[9px] text-slate-400 uppercase">Leo Kennedy ("The Auditor") Personal specifications and profile directory load success.</span>
+          </div>
+        </div>
+        <span class="text-[8px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-700">READ-ONLY // CORE DIRECTORY</span>
+      </div>
+
+      <!-- General Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Detailed specs container -->
+        <div class="lg:col-span-8 console-panel rounded-xl p-6 space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-terminal-border/50">
+            <h3 class="text-xs font-bold uppercase tracking-widest text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-id-card text-foundation-gold"></i> DATABASE ENTRY SPECIFICATIONS
+            </h3>
+            <span class="text-[8px] text-foundation-gold px-2 py-0.5 rounded border border-foundation-gold/40">O5 DATA BLOCK</span>
+          </div>
+
+          <!-- Parameter Fields Display -->
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-y-5 gap-x-4 text-[10px] uppercase font-mono">
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Name:</span>
+              <span class="text-white font-bold">Leo Kennedy</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Codename:</span>
+              <span class="text-foundation-gold font-bold">“The Auditor”</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Affiliation(s):</span>
+              <span class="text-white font-bold">Foundational</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Position:</span>
+              <span class="text-white font-bold">Overwatch Councillor</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Designation:</span>
+              <span class="text-foundation-teal font-bold text-glow-teal">O5-11</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Clearance:</span>
+              <span class="text-foundation-gold font-bold">Level 5 [Command]</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Age:</span>
+              <span class="text-white">26</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Gender:</span>
+              <span class="text-white">Male</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Race:</span>
+              <span class="text-white">Caucasian</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Birthplace:</span>
+              <span class="text-white">Nova Scotia Canada</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Birthdate:</span>
+              <span class="text-white">01/03/2000</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Employment Date:</span>
+              <span class="text-white">01/03/2020</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Height:</span>
+              <span class="text-white">5'11"</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Weight:</span>
+              <span class="text-white">165 LB</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Blood Type:</span>
+              <span class="text-foundation-gold font-bold">Aurum</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Alignment:</span>
+              <span class="text-foundation-teal font-bold">Chaotic Good</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Education Level:</span>
+              <span class="text-white">High School Diploma | Law School</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Experience:</span>
+              <span class="text-white">CyberSecurity, Coding, Law</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Mental State:</span>
+              <span class="text-white">Mediocre</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Ideology:</span>
+              <span class="text-white">Textualism</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Languages:</span>
+              <span class="text-white">English, French</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Anomalous?:</span>
+              <span class="text-foundation-red font-bold">Yes [Classified Class]</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Aliases:</span>
+              <span class="text-white">Auditor, Kiko, Leo</span>
+            </div>
+            <div class="space-y-0.5">
+              <span class="text-slate-500 block text-[8px] tracking-widest">Religion:</span>
+              <span class="text-white">Atheist</span>
+            </div>
+          </div>
+
+          <!-- Console Status log stream (Mumbo jumbo details) -->
+          <div class="pt-4 border-t border-terminal-border/40 space-y-2 text-[9px] font-mono text-slate-500 uppercase">
+            <div class="flex justify-between items-center text-slate-400">
+              <span>[CONSOLE LOG DIRECTORY EXECUTING STREAM]</span>
+              <span class="animate-pulse text-foundation-green">[SECURE_LINE_ONLINE]</span>
+            </div>
+            <p>CRITICAL DECRYPTION CHANNELS RUNNING LOCAL CACHE PARAMS // EXTRAPOLATING SITE SECURITY MARKERS</p>
+            <p>MEMETIC FREQUENCY THRESHOLDS STABLE @ 0.00% DRIFT STATE // ZERO COGNITOHAZARD THREAT REPORTED</p>
+          </div>
+        </div>
+
+        <!-- Equipment specifications -->
+        <div class="lg:col-span-4 console-panel rounded-xl p-6 space-y-4">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-briefcase text-foundation-gold"></i> EQUIPMENT PROFILE
+          </h3>
+
+          <div class="space-y-3 font-mono uppercase text-[10px]">
+            <div class="p-3 bg-black/40 border border-terminal-border/40 rounded">
+              <span class="text-slate-500 block text-[8px]">PRIMARY OPTION:</span>
+              <span class="text-white font-bold">Desert Eagle [Deagle]</span>
+            </div>
+            <div class="p-3 bg-black/40 border border-terminal-border/40 rounded">
+              <span class="text-slate-500 block text-[8px]">SECONDARY OPTION:</span>
+              <span class="text-white font-bold">Tactical Combat Knife</span>
+            </div>
+            <div class="p-3 bg-black/40 border border-terminal-border/40 rounded flex justify-between items-center">
+              <div>
+                <span class="text-slate-500 block text-[8px]">SUPPORT ARTIFACTS:</span>
+                <span class="text-white font-bold">Medical Kit</span>
+              </div>
+              <span class="text-[8px] text-foundation-teal border border-foundation-teal/40 bg-foundation-teal/5 px-1.5 py-0.5 rounded font-bold font-sans">11 Charges</span>
+            </div>
+            <div class="p-3 bg-black/40 border border-terminal-border/40 rounded">
+              <span class="text-slate-500 block text-[8px]">OPERATIONAL UTILITIES:</span>
+              <div class="flex flex-wrap gap-1.5 mt-1">
+                <span class="text-[8px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">Clipboard</span>
+                <span class="text-[8px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">Coffee Mug</span>
+                <span class="text-[8px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">Detain Suite</span>
+              </div>
+            </div>
+            <div class="p-3 bg-black/40 border border-terminal-border/40 rounded flex justify-between items-center">
+              <div>
+                <span class="text-slate-500 block text-[8px]">NOTABLE PERSONAL ITEM:</span>
+                <span class="text-slate-400 font-bold">None Declared</span>
+              </div>
+              <span class="text-[8px] text-slate-500 font-sans">N/A</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB: BACKGROUND CHRONICLES ==================== -->
+    <section id="tab-chronicles" class="tab-content hidden space-y-6">
+      
+      <!-- Chronicles alert informational block -->
+      <div class="console-panel rounded-lg p-4 border-l-4 border-foundation-teal flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <i class="fa-solid fa-circle-nodes text-foundation-teal text-sm"></i>
+          <div>
+            <span class="text-[10px] font-bold uppercase text-foundation-teal block tracking-widest">RECORD PROTOCOL: HISTORICAL_LOG_FILE</span>
+            <span class="text-[9px] text-slate-400 uppercase">Chronological background accounts of O5-11 Leo Kennedy. Restrict access protocols strictly.</span>
+          </div>
+        </div>
+        <span class="text-[8px] font-mono text-slate-400 uppercase">CLASSIFIED COMMAND HISTORIES</span>
+      </div>
+
+      <!-- Historical Logs Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        
+        <!-- Pre-Foundation Log Panel -->
+        <div class="console-panel rounded-xl p-6 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-terminal-border/50">
+            <span class="text-xs font-bold uppercase text-foundation-teal tracking-widest flex items-center gap-1.5">
+              <i class="fa-solid fa-history"></i> PRE-FOUNDATION TIMELINE
+            </span>
+            <span class="text-[8px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-700 font-mono">LOG_CHRON_A</span>
+          </div>
+
+          <div class="text-[10px] leading-relaxed text-slate-300 space-y-3.5 max-h-[500px] overflow-y-auto pr-2 font-sans">
+            <p>Leo was born on 01/03/2000 in Halifax, Nova Scotia, Canada.</p>
+            <p>During his early childhood, ranging from 2 to 5, Leo was a rather relaxed child, performing well. His mom homeschooled him until grade 5; his dad was the chief justice of the Canadian Supreme Court, taking up the majority of his time, so it was just Leo and his mom. When his dad was home, he was an alcoholic and very easily angered. His father was rather abusive to his mother for upwards of 5 years; once Leo reached the age of 9, on his birthday he woke up to nothing. His mom was gone, and his dad was working. His mom had enough and chose to leave. This shattered him; he stayed in bed for days on end, not getting up besides going to use the restroom and to get food. Leo, at some point, realized that he couldn’t just live the rest of his life in bed. He walked to the local elementary school and enrolled himself. He made it clear to himself that he would make his mother proud and prove to his dad that he was better than him.</p>
+            <p>Over the course of his grade 5 year he got in fights, scored poorly on tests, and almost had to repeat the grade. He realized that he couldn’t continue that way and decided to work harder than he was prior; he did great in middle school, scoring great on tests and graduating with awards, but he still wasn't at the top of his class. During his high school years he got in some fights, but by senior year he had straightened himself out. He graduated valedictorian, earning a scholarship to the University of Toronto. His dad had passed away shortly after he graduated. Leo, being unattached to his father, was unfazed and continued to live his life; he moved to Toronto, starting his studies of law. Three years later he graduated with a master's in cybersecurity and a degree in law. Leo embarked to find his choice of work in the world, looking for a position to make change; he located an agency identified as the Canadian Security Intelligence Service. He applied and got into their training and recruitment program. During his time here he progressed smoothly; he gained training in martial arts and handgun training. Leo aced his written communication test. Becoming a probationary analyst of the agency. He climbed the ranks rather quickly; it took him 3 years to reach a middle management position where he was the chief manager of cybersecurity. 2 years later, he was given the position of assistant director of the CSIS.</p>
+            <p>Where he worked for a few years, he noticed the weather changing a lot. So Leo was given the task of organizing a team of officers to try and work to figure out if someone has been changing the weather via some machine or anomaly; he received an anonymous tip from an individual that there was a person on top of the CN Tower screaming about power and being untouchable. The individual was apprehended by helicopter. He was found to have 2 jars on him, SCP-853-112 and SCP-853-193; these anomalous jars change the weather and, when combined, cause a weather more brutal than the initial weather of one or the other. These jars were taken to a secure site in British Columbia, where they were opened and mixed. The weather shortly turned into a thunderstorm. Leo, noticing this, realized that these needed to be kept safe and secure; he notified the director of the CSIS, and the foundation was notified. They then interrogated Leo and found out the story behind how he got possession of these jars; they had been taken by the Chaos insurgency and brought out and given to a terrorist organization. Leo was then tasked with working with the foundation to find the 2 missing jars. He was offered a position within the organization as an administrative department member, where he would run a division specialized in containing lost foundation assets. He met with O5-11, who was overseeing the division, and was truly offered the position on his birthday.</p>
+          </div>
+        </div>
+
+        <!-- Foundation Background Log Panel -->
+        <div class="console-panel rounded-xl p-6 space-y-4 font-mono">
+          <div class="flex items-center justify-between pb-3 border-b border-terminal-border/50">
+            <span class="text-xs font-bold uppercase text-foundation-teal tracking-widest flex items-center gap-1.5">
+              <i class="fa-solid fa-shield"></i> FOUNDATION TIMELINE
+            </span>
+            <span class="text-[8px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-700 font-mono">LOG_CHRON_B</span>
+          </div>
+
+          <div class="text-[10px] leading-relaxed text-slate-300 space-y-3.5 max-h-[500px] overflow-y-auto pr-2 font-sans">
+            <p>Leo began working on January 3rd, 2020; he was assigned to lead a division overseen by O5-11. This division recovered 56 lost SCPs over the course of the 3 years that he was leading the division. Leo worked relentlessly to prove himself to the foundation oversight. Leo was given the position due to his extensive prior experience in finding people; his prior position at the CSIS gave him the experience required to lead and perform under pressure. Leo commanded his officers and worked side by side with O5-11 and proved himself. 3 years into the division's creation and him commanding it, O5-11 saw Leo’s progression and decided that he wanted him closer to him and to have him oversee it instead of commanding it. O5-11 offered Leo the position of O5-11F; he obviously took the opportunity to climb the ranks and improve and impress. He appointed his best officer to his prior position; he and O5-11 worked side by side for a year containing 45 more SCPs. Leo, being a rather content and dedicated person, worked to grow the ranks higher, as his point of view lies with if there is a law, it should and can be bent to do what's right.</p>
+            <p>Leo had suspected O5-11 of breaching the SCPs and containing them using the division and himself to get clout. Leo worked for 3 months building proof and evidence showing that O5-11 was secretly working with the Chaos Insurgency and giving them SCPs in return for power and authority over the CI. Leo worked and built a case on it; he presented it to the ethics committee board. The committee investigated it more in depth and decided that it was true; O5-11 was found to be a traitor, and the councillor randomly vanished later that week. On 01/03/2025, he was brought to a room with the Council Overseer surrounded by Alpha-1 operatives; he was offered the position to continue the duties of O5-11. He accepted and became a councillor. He was assigned to watch corruption with onsite staff, given the department of security, to oversee it and work with it. He worked to ensure little corruption existed onsite no matter what, even if it meant he had to bend the rules.</p>
+            <p>Later, he met with a shady person who was later identified as a Chaos insurgency spy. He was offered great power for minor information; he accepted. He was given anomalous abilities via being an experiment for simply sharing that 096 needs a bag to be moved. He was granted the ability to have a pocket dimension and the ability to use telekinesis. With the telekinesis, he got rid of the scientist using his own methods.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB: ANOMALOUS CAPABILITIES ==================== -->
+    <section id="tab-anomalies" class="tab-content hidden space-y-6">
+      
+      <!-- Capability banner -->
+      <div class="console-panel rounded-lg p-4 border-l-4 border-foundation-red flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <i class="fa-solid fa-atom text-foundation-red text-sm"></i>
+          <div>
+            <span class="text-[10px] font-bold uppercase text-foundation-red block tracking-widest">SPECIFICATION REPORT: ANOMALOUS_MATRIX</span>
+            <span class="text-[9px] text-slate-400 uppercase">Documenting biological anomalies and tactical command bindings for O5-11.</span>
+          </div>
+        </div>
+        <span class="text-[8px] font-mono text-slate-400 uppercase">RESTRICTED DOSSIER EXPANSIONS</span>
+      </div>
+
+      <!-- Capability Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        
+        <!-- Advanced Telekinesis -->
+        <div class="console-panel rounded-xl p-6 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-terminal-border/50">
+            <span class="text-xs font-bold uppercase text-foundation-gold tracking-widest flex items-center gap-1.5">
+              <i class="fa-solid fa-bolt"></i> ANOMALY 01: Advanced Telekinesis
+            </span>
+            <span class="text-[8px] text-foundation-red font-mono font-bold bg-foundation-red/10 px-2 py-0.5 rounded">ACTIVE</span>
+          </div>
+
+          <div class="space-y-4 text-[10px] font-mono">
+            <div>
+              <span class="text-slate-500 block text-[8px] uppercase tracking-wider mb-1">Functional Abilities</span>
+              <ul class="list-disc pl-5 space-y-1 text-slate-300 text-[10px] font-sans">
+                <li>The ability to control objects like grabbing coffee from a distance.</li>
+                <li>The ability to change the operational status of people's organs, like knocking people out and stopping hearts, and also fixing organs.</li>
+                <li>The ability to put things into people's minds by keeping eye contact with them.</li>
+              </ul>
+              <div class="mt-2 text-[10px] bg-slate-900/40 p-2 rounded text-slate-400 font-mono">
+                REQUIRED CATALYST: All of these would require me to keep eye contact with the individuals to be able to use.
+              </div>
+            </div>
+
+            <div class="p-3 bg-black/40 rounded border border-terminal-border/40">
+              <span class="text-foundation-red block font-bold text-[8px] uppercase mb-1"><i class="fa-solid fa-exclamation-triangle"></i> NEURAL DRAWBACKS</span>
+              <p class="text-[9px] text-slate-400 leading-relaxed font-sans">
+                Neural strain and headaches: Overusing these telekinetic abilities will cause migraines and nosebleeds or even maybe cognitive fatigue, forcing me to rest.
+                I need extreme focus when doing things like organs and stuff, so I require not to be touched or interrupted during it; if interrupted, the effect would halt and the person's organs would return to normal.
+              </p>
+            </div>
+
+            <div class="p-3 bg-terminal-900/60 border border-terminal-border/30 rounded">
+              <span class="text-foundation-teal block font-bold text-[8px] uppercase mb-1">IN-GAME OPERATIONS EXAMPLES</span>
+              <p class="text-[9px] text-slate-400 font-sans italic">
+                Grabbing coffee, getting information, and telling people information in public spaces without breaching OPSEC.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security Dimension -->
+        <div class="console-panel rounded-xl p-6 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-terminal-border/50">
+            <span class="text-xs font-bold uppercase text-foundation-gold tracking-widest flex items-center gap-1.5">
+              <i class="fa-solid fa-cube animate-pulse"></i> ANOMALY 02: Security Dimension
+            </span>
+            <span class="text-[8px] text-foundation-green font-mono font-bold bg-foundation-green/10 px-2 py-0.5 rounded">ONLINE</span>
+          </div>
+
+          <div class="space-y-4 text-[10px] font-mono">
+            <div>
+              <span class="text-slate-500 block text-[8px] uppercase tracking-wider mb-1">Functional Abilities</span>
+              <p class="text-[10px] text-slate-300 font-sans leading-relaxed">
+                This dimension will be used as a surveillance hub, where I can monitor everyone onsite using the view command. This would give me the ability to monitor and know what's happening to do my job with monitoring corruption. The cameras that are linked to the dimension are limited to my view and my view only, being cloaked until I enter my dimension and taking 2 minutes to fully connect.
+              </p>
+              <div class="mt-2 text-[10px] bg-slate-900/40 p-2 rounded text-slate-400 font-mono">
+                CAPACITY BARRIER: I reserve the ability to bring 3 people max to the dimension, as it is too much to bring more.
+              </div>
+            </div>
+
+            <div class="p-3 bg-black/40 rounded border border-terminal-border/40">
+              <span class="text-foundation-red block font-bold text-[8px] uppercase mb-1"><i class="fa-solid fa-exclamation-triangle"></i> DIMENSIONAL LIMITS</span>
+              <p class="text-[9px] text-slate-400 leading-relaxed font-sans">
+                The portals take 5 seconds to spawn, 10 seconds for 3 people, and 15 seconds for 4 people. Requires extreme focus, an example being not being interrupted. Nosebleeds if trying to transport too many people. The more people the less time I can keep the dimension open for.
+              </p>
+            </div>
+
+            <div class="p-3 bg-terminal-900/60 border border-terminal-border/30 rounded">
+              <span class="text-foundation-teal block font-bold text-[8px] uppercase mb-1">IN-GAME OPERATIONS EXAMPLES</span>
+              <p class="text-[9px] text-slate-400 font-sans italic">
+                I’ll build a dark box with some lights in a spot somewhere outside of the map. And create a Goto.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Command Console Interface Block (Mumbo Jumbo) -->
+      <div class="console-panel rounded-xl p-6 space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-terminal text-foundation-gold"></i> IN-GAME COMMAND REGISTRY
+        </h3>
+        <p class="text-[10px] text-slate-400 font-sans">
+          The following developer terminal binds are recorded as verified for deployment via O5-11 security accounts.
+        </p>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <button onclick="simulateInGameCommand('give')" class="p-3.5 bg-black/40 border border-terminal-border rounded text-left hover:border-foundation-gold transition-all duration-300">
+            <span class="block text-[7px] text-slate-500 uppercase">COMMAND_01</span>
+            <span class="text-[9px] font-mono text-slate-200">give [user]</span>
+          </button>
+          <button onclick="simulateInGameCommand('playsound')" class="p-3.5 bg-black/40 border border-terminal-border rounded text-left hover:border-foundation-teal transition-all duration-300">
+            <span class="block text-[7px] text-slate-500 uppercase">COMMAND_02</span>
+            <span class="text-[9px] font-mono text-slate-200">playsound [user]</span>
+          </button>
+          <button onclick="simulateInGameCommand('bring')" class="p-3.5 bg-black/40 border border-terminal-border rounded text-left hover:border-foundation-red transition-all duration-300">
+            <span class="block text-[7px] text-slate-500 uppercase">COMMAND_03</span>
+            <span class="text-[9px] font-mono text-slate-200">bring [user[s]]</span>
+          </button>
+          <button onclick="simulateInGameCommand('health')" class="p-3.5 bg-black/40 border border-terminal-border rounded text-left hover:border-foundation-green transition-all duration-300">
+            <span class="block text-[7px] text-slate-500 uppercase">COMMAND_04</span>
+            <span class="text-[9px] font-mono text-slate-200">health [user]</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== APIS / MODALS / MODAL INTERACTION ==================== -->
+  
+  <!-- Terminal Control Center: Ambient Controls modal -->
+  <div id="ambientShieldModal" class="hidden fixed inset-0 z-50 bg-terminal-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="console-panel w-full max-w-md rounded-xl p-6 space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-terminal-border/50">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-foundation-teal font-mono flex items-center gap-1.5">
+          <i class="fa-solid fa-volume-high"></i> AMBIENT COOLANT CONTROL
+        </h3>
+        <button onclick="closeAmbientModal()" class="w-8 h-8 rounded flex items-center justify-center hover:bg-white/5 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-[10px] text-slate-400 uppercase leading-relaxed font-sans">
+        Tune the background acoustic hum nodes to simulate local server coolant loops or low frequency shielding white noise.
+      </p>
+
+      <div class="space-y-4 text-xs font-mono">
+        <div>
+          <div class="flex justify-between text-[8px] text-slate-500 mb-1">
+            <span>HUM CARRIER WAVE</span>
+            <span id="oscFreqVal" class="text-foundation-teal font-bold">95Hz</span>
+          </div>
+          <input type="range" id="oscFreqSlider" min="60" max="250" value="95" class="w-full accent-foundation-teal h-1 bg-white/10 rounded appearance-none cursor-pointer">
+        </div>
+        <div>
+          <div class="flex justify-between text-[8px] text-slate-500 mb-1">
+            <span>COOLANT FAN RUMBLE</span>
+            <span id="noiseVolVal" class="text-foundation-gold font-bold">50%</span>
+          </div>
+          <input type="range" id="noiseVolumeSlider" min="0" max="100" value="50" class="w-full accent-foundation-gold h-1 bg-white/10 rounded appearance-none cursor-pointer">
+        </div>
+        <div>
+          <div class="flex justify-between text-[8px] text-slate-500 mb-1">
+            <span>RESONATOR FREQUENCY</span>
+            <span id="resonanceVal" class="text-foundation-red font-bold">1.0Hz</span>
+          </div>
+          <input type="range" id="resonanceSlider" min="1" max="10" value="4" class="w-full accent-foundation-red h-1 bg-white/10 rounded appearance-none cursor-pointer">
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button id="synthPlayBtn" onclick="toggleAmbientAudio()" class="w-full py-3 rounded bg-white/5 hover:bg-white/10 border border-terminal-border/60 text-[9px] font-bold uppercase tracking-wider">
+          <i class="fa-solid fa-play mr-2 text-foundation-teal"></i> Activate Shield Hum
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-20 border-t border-terminal-border/40 py-8 px-4 md:px-8 console-panel text-center">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center space-x-3">
+        <span class="text-[9px] font-bold tracking-widest text-slate-400 uppercase font-mono">O5-11 CONTROL CENTER // ARCHIVE PORTAL</span>
+      </div>
+      <p class="text-[8px] text-slate-500 uppercase tracking-wider font-mono">
+        SECURE. CONTAIN. PROTECT. PREPARED STRICTLY FOR ACTIVE SITE OPERATIONS.
+      </p>
+      <div class="flex space-x-4">
+        <a href="#" class="text-slate-500 hover:text-foundation-teal transition-all text-xs"><i class="fa-brands fa-github"></i></a>
+        <a href="#" class="text-slate-500 hover:text-foundation-gold transition-all text-xs"><i class="fa-brands fa-twitter"></i></a>
+        <a href="#" class="text-slate-500 hover:text-foundation-red transition-all text-xs"><i class="fa-brands fa-discord"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // ==================== GLOBAL CONSTANTS AND STATE ====================
+    // Canvas Globals
+    let canvas = null;
+    let ctx = null;
+    let particles = [];
+    const particleCount = 45; // slightly optimized for better terminal speed
+    let mouse = { x: null, y: null, radius: 100 };
+
+    // Audio / Synth Globals
+    let audioCtx = null;
+    let brownNoiseNode = null;
+    let synthOscNode = null;
+    let lfoNode = null;
+    let synthLpFilter = null;
+    let mainGain = null;
+    let isSynthRunning = false;
+
+    // ==================== BOOT DIAGNOSTIC SEQUENCE ====================
+    function runDiagnosticBoot() {
+      const scanButton = document.getElementById("scanButton");
+      const decryptStep = document.getElementById("decryptStep");
+      const biometricStep = document.getElementById("biometricStep");
+      const successStep = document.getElementById("successStep");
+      const accessTerminalBtn = document.getElementById("accessTerminalBtn");
+
+      if (!scanButton) return;
+      scanButton.disabled = true;
+      scanButton.innerHTML = `<i class="fa-solid fa-fingerprint animate-pulse mr-1.5 text-foundation-gold"></i> Neural diagnostic checks active...`;
+
+      // Step 1: Simulated Handshake
+      setTimeout(() => {
+        if (decryptStep) decryptStep.innerHTML = `<span class="text-foundation-green">[OK] Cryptographic signature confirmed.</span>`;
+        if (biometricStep) biometricStep.classList.remove("hidden");
+
+        // Step 2: Biometric signature match
+        setTimeout(() => {
+          if (biometricStep) biometricStep.innerHTML = `<span class="text-foundation-green">[OK] O5-11 "The Auditor" Verified.</span>`;
+          if (successStep) successStep.classList.remove("hidden");
+          if (scanButton) scanButton.classList.add("hidden");
+          if (accessTerminalBtn) accessTerminalBtn.classList.remove("hidden");
+          
+          playBeepAlert(1000); // Sound success alerts
+          showToast("Clearance level 5 accepted. Opening O5-11 file.", "success");
+        }, 1200);
+
+      }, 1200);
+    }
+
+    function bypassBoot() {
+      const bootScreen = document.getElementById("bootScreen");
+      if (bootScreen) {
+        bootScreen.classList.add("opacity-0", "pointer-events-none");
+        setTimeout(() => {
+          bootScreen.remove();
+        }, 700);
+      }
+    }
+
+    // ==================== ONLOAD INITIALIZATION ====================
+    window.onload = function () {
+      // 1. Initialize Canvas
+      initCosmicCanvas();
+      
+      // 2. Load tab configurations
+      updateNavHighlight("home");
+
+      // 3. Setup safe, non-crashing slider inputs and controls
+      initDOMListeners();
+    }
+
+    // ==================== SAFE DOM EVENT LISTENERS HANDLER ====================
+    function initDOMListeners() {
+      // Dynamic Audio Synth Tuners
+      const oscFreqSlider = document.getElementById("oscFreqSlider");
+      if (oscFreqSlider) {
+        oscFreqSlider.addEventListener("input", function (e) {
+          const val = parseInt(e.target.value);
+          const oscFreqVal = document.getElementById("oscFreqVal");
+          if (oscFreqVal) oscFreqVal.textContent = val + "Hz";
+          if (synthOscNode && isSynthRunning) {
+            synthOscNode.frequency.setValueAtTime(val, audioCtx.currentTime);
+          }
+        });
+      }
+
+      const noiseVolumeSlider = document.getElementById("noiseVolumeSlider");
+      if (noiseVolumeSlider) {
+        noiseVolumeSlider.addEventListener("input", function (e) {
+          const val = parseInt(e.target.value);
+          const noiseVolVal = document.getElementById("noiseVolVal");
+          if (noiseVolVal) noiseVolVal.textContent = val + "%";
+        });
+      }
+
+      const resonanceSlider = document.getElementById("resonanceSlider");
+      if (resonanceSlider) {
+        resonanceSlider.addEventListener("input", function (e) {
+          const val = parseFloat(e.target.value);
+          const resonanceVal = document.getElementById("resonanceVal");
+          if (resonanceVal) resonanceVal.textContent = (val / 4).toFixed(1) + "Hz";
+          if (lfoNode && isSynthRunning) {
+            lfoNode.frequency.setValueAtTime(val / 4, audioCtx.currentTime);
+          }
+        });
+      }
+
+      // Mobile Hamburger Navigation Menu Controller
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileMenu = document.getElementById("mobileMenu");
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener("click", () => {
+          mobileMenu.classList.toggle("hidden");
+        });
+      }
+    }
+
+    // ==================== WEB AUDIO API (MEMETIC SHIELD) ====================
+    function toggleAmbientAudio() {
+      // Open modal configuration on action if first launch
+      const modal = document.getElementById("ambientShieldModal");
+      if (modal && modal.classList.contains("hidden") && !isSynthRunning) {
+        modal.classList.remove("hidden");
+      }
+
+      if (!audioCtx) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+          showToast("Acoustic terminal sound API unavailable.", "error");
+          return;
+        }
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      if (!isSynthRunning) {
+        startSoundscape();
+      } else {
+        stopSoundscape();
+      }
+    }
+
+    function closeAmbientModal() {
+      const modal = document.getElementById("ambientShieldModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function startSoundscape() {
+      try {
+        mainGain = audioCtx.createGain();
+        mainGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+
+        // --- White/Brown Noise (Memetic Static) ---
+        const bufferSize = 2 * audioCtx.sampleRate;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        
+        // Brown noise synthesis
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 3.5; 
         }
 
-        async function typeText(element, text, delay = 100) {
-            for (let char of text) {
-                element.innerHTML += char;
-                await new Promise(r => setTimeout(r, delay));
-            }
-        }
+        brownNoiseNode = audioCtx.createBufferSource();
+        brownNoiseNode.buffer = noiseBuffer;
+        brownNoiseNode.loop = true;
 
-        async function startLogin() {
-            bootContainer.classList.add('hidden-content');
-            loginScreen.classList.remove('hidden-content');
-            
-            await new Promise(r => setTimeout(r, 600));
-            await typeText(userInput, "ONIAGENT235", 100);
-            
-            await new Promise(r => setTimeout(r, 400));
-            loginStatus.textContent = "SYNCHRONIZING RECRUITMENT DATA...";
-            
-            await new Promise(r => setTimeout(r, 1000));
-            await typeText(passInput, "••••••", 150); // Represents 232353
-            
-            await new Promise(r => setTimeout(r, 800));
-            loginStatus.textContent = "ACCESS GRANTED. DECRYPTING CANDIDATE PORTFOLIO...";
-            
-            await new Promise(r => setTimeout(r, 1200));
-            loginScreen.classList.add('hidden-content');
-            mainInterface.classList.remove('hidden-content');
-            lucide.createIcons();
-            updateClock();
-        }
+        const noiseFilter = audioCtx.createBiquadFilter();
+        noiseFilter.type = "lowpass";
+        noiseFilter.frequency.value = 350;
 
-        function updateClock() {
-            const now = new Date();
-            document.getElementById('clock').textContent = `TIMESTAMP: ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
-            setTimeout(updateClock, 1000);
-        }
+        const noiseGain = audioCtx.createGain();
+        const noiseVolSlider = document.getElementById("noiseVolumeSlider");
+        const initialNoiseVol = noiseVolSlider ? (parseInt(noiseVolSlider.value) / 100) : 0.5;
+        noiseGain.gain.setValueAtTime(initialNoiseVol * 0.4, audioCtx.currentTime);
 
-        window.onload = playBoot;
-    </script>
+        brownNoiseNode.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(mainGain);
+
+        // --- Low Frequency Sine Drone ---
+        synthOscNode = audioCtx.createOscillator();
+        synthOscNode.type = "sine";
+        const oscFreqSlider = document.getElementById("oscFreqSlider");
+        const initialFreq = oscFreqSlider ? parseInt(oscFreqSlider.value) : 95;
+        synthOscNode.frequency.setValueAtTime(initialFreq, audioCtx.currentTime);
+
+        synthLpFilter = audioCtx.createBiquadFilter();
+        synthLpFilter.type = "lowpass";
+        synthLpFilter.frequency.value = 150;
+        synthLpFilter.Q.value = 4;
+
+        const synthGain = audioCtx.createGain();
+        synthGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+
+        // --- LFO Modulation ---
+        lfoNode = audioCtx.createOscillator();
+        lfoNode.type = "sine";
+        const resonanceSlider = document.getElementById("resonanceSlider");
+        const initialRes = resonanceSlider ? parseFloat(resonanceSlider.value) : 4;
+        lfoNode.frequency.setValueAtTime(initialRes / 4, audioCtx.currentTime);
+
+        const lfoGain = audioCtx.createGain();
+        lfoGain.gain.setValueAtTime(80, audioCtx.currentTime);
+
+        lfoNode.connect(lfoGain);
+        lfoGain.connect(synthLpFilter.frequency);
+
+        synthOscNode.connect(synthLpFilter);
+        synthLpFilter.connect(synthGain);
+        synthGain.connect(mainGain);
+
+        mainGain.connect(audioCtx.destination);
+
+        brownNoiseNode.start(0);
+        synthOscNode.start(0);
+        lfoNode.start(0);
+
+        mainGain.gain.linearRampToValueAtTime(1.0, audioCtx.currentTime + 1.2);
+
+        isSynthRunning = true;
+        updateSynthUI(true);
+        showToast("Static coolant shielding frequencies activated.", "success");
+      } catch (err) {
+        showToast("Static shield synthesis failure: " + err.message, "error");
+      }
+    }
+
+    function stopSoundscape() {
+      if (mainGain) {
+        mainGain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+        setTimeout(() => {
+          if (brownNoiseNode) { try { brownNoiseNode.stop(); } catch(e){} }
+          if (synthOscNode) { try { synthOscNode.stop(); } catch(e){} }
+          if (lfoNode) { try { lfoNode.stop(); } catch(e){} }
+          isSynthRunning = false;
+          updateSynthUI(false);
+        }, 500);
+      }
+    }
+
+    function updateSynthUI(active) {
+      const audioIcon = document.getElementById("audioIcon");
+      const synthPlayBtn = document.getElementById("synthPlayBtn");
+      const ambientDashboardBtn = document.getElementById("ambientDashboardBtn");
+
+      if (active) {
+        if (audioIcon) audioIcon.className = "fa-solid fa-volume-high text-xs text-foundation-teal animate-pulse";
+        if (synthPlayBtn) {
+          synthPlayBtn.innerHTML = `<i class="fa-solid fa-stop mr-2 text-foundation-red"></i> Deactivate Shield`;
+          synthPlayBtn.className = "w-full py-3 rounded bg-foundation-red/10 border border-foundation-red/40 hover:bg-foundation-red/20 text-[9px] text-foundation-red font-bold uppercase tracking-wider transition-all";
+        }
+        if (ambientDashboardBtn) {
+          ambientDashboardBtn.textContent = "Turn Off";
+          ambientDashboardBtn.className = "text-[10px] font-bold text-foundation-red hover:underline uppercase font-mono";
+        }
+      } else {
+        if (audioIcon) audioIcon.className = "fa-solid fa-volume-xmark text-xs";
+        if (synthPlayBtn) {
+          synthPlayBtn.innerHTML = `<i class="fa-solid fa-play mr-2 text-foundation-teal"></i> Activate Shield Hum`;
+          synthPlayBtn.className = "w-full py-3 rounded bg-white/5 hover:bg-white/10 border border-terminal-border/60 text-[9px] text-slate-300 font-bold uppercase tracking-wider transition-all";
+        }
+        if (ambientDashboardBtn) {
+          ambientDashboardBtn.textContent = "Turn On";
+          ambientDashboardBtn.className = "text-[10px] font-bold text-foundation-teal hover:underline uppercase font-mono";
+        }
+      }
+    }
+
+    // ==================== AMBIENT PARTICLE BACKGROUND ====================
+    function initCosmicCanvas() {
+      canvas = document.getElementById("cosmicCanvas");
+      if (!canvas) return;
+      ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      resizeCanvas();
+
+      // Setup clean nodes matrix
+      particles = [];
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: Math.random() * 1.5 + 0.5,
+          speedX: (Math.random() - 0.5) * 0.2,
+          speedY: (Math.random() - 0.5) * 0.2,
+          color: getRandomTerminalColor()
+        });
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("mousemove", function (e) {
+        mouse.x = e.x;
+        mouse.y = e.y;
+      });
+      window.addEventListener("mouseleave", function () {
+        mouse.x = null;
+        mouse.y = null;
+      });
+
+      animateCanvas();
+    }
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function getRandomTerminalColor() {
+      const colors = ["#d4af37", "#1b2d45", "#0df0ff"];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    function animateCanvas() {
+      if (!canvas || !ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#020305";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < particles.length; i++) {
+        let p = particles[i];
+
+        p.x += p.speedX;
+        p.y += p.speedY;
+
+        if (p.x < 0 || p.x > canvas.width) p.speedX = -p.speedX;
+        if (p.y < 0 || p.y > canvas.height) p.speedY = -p.speedY;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+
+        for (let j = i; j < particles.length; j++) {
+          let p2 = particles[j];
+          let dx = p.x - p2.x;
+          let dy = p.y - p2.y;
+          let dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(27, 45, 69, ${1 - (dist / 130) * 0.5})`;
+            ctx.lineWidth = 0.4;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(animateCanvas);
+    }
+
+    function playBeepAlert(freq = 900) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.005, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 0.4);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.4);
+    }
+
+    // ==================== INTERACTIVE TOAST ====================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const toast = document.createElement("div");
+      
+      let icon = '<i class="fa-solid fa-square-info text-foundation-teal text-xs"></i>';
+      if (type === 'success') icon = '<i class="fa-solid fa-square-check text-foundation-green text-xs"></i>';
+      else if (type === 'error') icon = '<i class="fa-solid fa-square-exclamation text-foundation-red text-xs"></i>';
+
+      toast.className = "console-panel p-4 rounded flex items-center space-x-3 shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0";
+      toast.innerHTML = `
+        <div class="flex-shrink-0">${icon}</div>
+        <p class="text-[9px] text-slate-200 font-bold flex-1 uppercase tracking-wider leading-relaxed">${message}</p>
+      `;
+
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      }, 50);
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // ==================== IN-GAME SIMULATED BIND INTERACTION ====================
+    function simulateInGameCommand(type) {
+      if (type === 'give') {
+        showToast("DEV_CMD: give Leo_Kennedy <ITEM_ID_DEAGLE_KNIFE_MEDKIT>", "success");
+      } else if (type === 'playsound') {
+        showToast("DEV_CMD: playsound O5_11_Static_Shield_Frequency_Loop", "success");
+        playBeepAlert(1100);
+      } else if (type === 'bring') {
+        showToast("DEV_CMD: bring User_Target to Security_Dimension_Box", "success");
+      } else if (type === 'health') {
+        showToast("DEV_CMD: health Leo_Kennedy 100", "success");
+      }
+    }
+
+    // ==================== SPA DIRECTORY TABS SWITCHING ====================
+    function showTab(tabId) {
+      document.querySelectorAll(".tab-content").forEach(tab => {
+        tab.classList.add("hidden");
+        tab.classList.remove("block");
+      });
+
+      const targetTab = document.getElementById(`tab-${tabId}`);
+      if (targetTab) {
+        targetTab.classList.remove("hidden");
+        targetTab.classList.add("block");
+      }
+
+      updateNavHighlight(tabId);
+    }
+
+    function updateNavHighlight(tabId) {
+      document.querySelectorAll(".nav-link").forEach(link => {
+        link.classList.remove("text-white", "bg-white/5", "active-nav", "border-b-2", "border-foundation-gold");
+        link.classList.add("text-slate-400");
+        if (link.getAttribute("data-tab") === tabId) {
+          link.classList.add("text-white", "bg-white/5", "active-nav", "border-b-2", "border-foundation-gold");
+          link.classList.remove("text-slate-400");
+        }
+      });
+    }
+
+    function toggleMobileMenu() {
+      const mobileMenu = document.getElementById("mobileMenu");
+      if (mobileMenu) mobileMenu.classList.add("hidden");
+    }
+  </script>
 </body>
 </html>
